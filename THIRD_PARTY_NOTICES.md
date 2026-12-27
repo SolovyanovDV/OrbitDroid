@@ -16,7 +16,7 @@
 
 ## Обновления OrbitDroid
 
-Для доступа к приватным релизам OrbitDroid вызывает установленный отдельно [GitHub CLI](https://cli.github.com/) по [лицензии MIT](https://github.com/cli/cli/blob/trunk/LICENSE). Установщик OrbitDroid не содержит GitHub CLI.
+С версии 1.7 OrbitDroid читает [публичные релизы](https://github.com/SolovyanovDV/OrbitDroid-Releases/releases) через HTTPS средствами .NET Framework. Установщик содержит [лицензию OrbitDroid](LICENSE) и [сведения о сторонних компонентах](src/Notices.txt).
 
 ## Инструменты сборки
 

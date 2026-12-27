@@ -159,7 +159,7 @@ namespace OrbitDroid {
                 Func<Task> check=async()=>{
                     loading=true;primary.IsEnabled=false;bar.IsIndeterminate=true;bar.Visibility=Visibility.Visible;
                     status.Text="Проверяем обновления…";
-                    details.Text="SolovyanovDV/OrbitDroid  ·  GitHub CLI";
+                    details.Text=GitHubUpdates.Repo+"  ·  Без входа в аккаунт";
                     try {
                         offer=await CheckLatest();
                         if(!closed)showOffer();

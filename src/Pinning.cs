@@ -2,13 +2,11 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Markup;
 using System.Windows.Media.Imaging;
 using Windows.UI.Shell;
 using Windows.Foundation;
@@ -41,8 +39,7 @@ namespace OrbitDroid {
         Pinning(Entry selected) {
             entry=selected;
             link=Shortcuts.Register(entry);
-            using(var markup=Assembly.GetExecutingAssembly().GetManifestResourceStream("Pin.xaml"))
-                view=(Window)XamlReader.Load(markup);
+            view=(Window)Application.LoadComponent(new Uri("Pin.xaml",UriKind.Relative));
             view.Title=Shortcuts.Clean(entry.Name)+" — панель задач";
             var label=(TextBlock)view.FindName("Label");
             label.Text=entry.Name;

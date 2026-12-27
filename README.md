@@ -2,7 +2,7 @@
 
 OrbitDroid открывает приложения Android™ в отдельных окнах Windows. Установите свой APK на виртуальное устройство Android 15, найдите приложение по названию в меню «Пуск» и откройте его без интерфейса эмулятора.
 
-**Версия 1.6** · Windows x64 · C# / WPF · [Скачать установщик](https://github.com/SolovyanovDV/OrbitDroid/releases/download/v1.6/OrbitDroid-Setup.exe) · [Руководство](docs/usage.md) · [Сборка](#сборка) · [MIT](LICENSE)
+**Версия 1.7** · Windows x64 · C# / WPF · [Скачать установщик](https://github.com/SolovyanovDV/OrbitDroid-Releases/releases/latest/download/OrbitDroid-Setup.exe) · [Руководство](docs/usage.md) · [Сборка](#сборка) · [MIT](LICENSE)
 
 ![Главное окно OrbitDroid с демонстрационной библиотекой](docs/library.png)
 
@@ -14,7 +14,7 @@ OrbitDroid открывает приложения Android™ в отдельн�
 - **Окна.** Приложения используют один профиль Android. Для каждого приложения OrbitDroid создаёт отдельный виртуальный дисплей через scrcpy. Повторный запуск возвращает уже открытое окно.
 - **Интеграция с Windows.** Ярлыки в «Пуске» обновляются автоматически. Через меню приложения можно создать ярлык на рабочем столе или запросить закрепление на панели задач.
 - **Трей.** Крестик скрывает библиотеку. Щелчок по значку в трее возвращает её. Через правую кнопку можно установить APK, управлять Android и выйти.
-- **Обновления.** При запуске и каждые 6 часов OrbitDroid проверяет стабильные релизы на GitHub. Скачать установщик или отложить обновление можно в библиотеке и через трей. Для доступа к приватному репозиторию нужен [настроенный GitHub CLI](docs/usage.md#обновления).
+- **Обновления.** При запуске и каждые 6 часов OrbitDroid проверяет [публичные релизы](https://github.com/SolovyanovDV/OrbitDroid-Releases/releases) без учётной записи GitHub и GitHub CLI. Скачать установщик или отложить обновление можно в библиотеке и через трей.
 
 ## Перед запуском
 
@@ -32,7 +32,7 @@ OrbitDroid открывает приложения Android™ в отдельн�
 .\src\build.ps1
 ```
 
-**Установщик** создаётся в `src\dist\OrbitDroid-Setup.exe`. Для этого шага нужен [Inno Setup](https://jrsoftware.org/inno-setup/downloads). Версия 1.6 проверена с ISCC 7.1.1. Замените путь к компилятору на свой или опустите параметр `-Compiler`, если ISCC доступен в PATH.
+**Установщик** создаётся в `src\dist\OrbitDroid-Setup.exe`. Для этого шага нужен [Inno Setup](https://jrsoftware.org/inno-setup/downloads). Версия 1.7 проверена с ISCC 7.1.1. Замените путь к компилятору на свой или опустите параметр `-Compiler`, если ISCC доступен в PATH.
 
 ```powershell
 .\src\build-setup.ps1 -Compiler 'C:\Tools\Inno Setup 7\ISCC.exe'

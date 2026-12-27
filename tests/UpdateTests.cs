@@ -22,15 +22,30 @@ class Harness {
     }
     static GitHubUpdates.Update Read(string json) {
         using(var stream=new MemoryStream(Encoding.UTF8.GetBytes(json)))
-            return GitHubUpdates.Parse(stream,new Version(1,6,0,0));
+            return GitHubUpdates.Parse(stream,new Version(1,7,0,0));
     }
     static void Offline() {
+        var application=new System.Windows.Application();
+        try {
+            var main=(System.Windows.Window)System.Windows.Application.LoadComponent(new Uri("Main.xaml",UriKind.Relative));
+            var pin=(System.Windows.Window)System.Windows.Application.LoadComponent(new Uri("Pin.xaml",UriKind.Relative));
+            Check(main.FindName("Updates")!=null && pin.FindName("Label")!=null,"compiled WPF windows");
+            Check(!Array.Exists(typeof(App).Assembly.GetManifestResourceNames(),
+                x=>x.EndsWith(".xaml",StringComparison.OrdinalIgnoreCase)),"no XAML source resources");
+        } finally {application.Shutdown();}
+        Check(GitHubUpdates.Page=="https://github.com/SolovyanovDV/OrbitDroid-Releases/releases/","public channel");
+        Check(GitHubUpdates.AssetRedirect(new Uri("https://release-assets.githubusercontent.com/file?signature=123")),"GitHub asset host");
+        foreach(string url in new[]{"http://release-assets.githubusercontent.com/file",
+            "https://objects.githubusercontent.com.evil.example/file","https://objects.githubusercontent.com:8888/file",
+            "https://example.org@objects.githubusercontent.com/file","https://example.org/","/file"}) {
+            Check(!GitHubUpdates.AssetRedirect(new Uri(url,UriKind.RelativeOrAbsolute)),"reject redirect "+url);
+        }
         string valid=Json("v1.10");
         var r=Read(valid);
         Check(r.Version==new Version(1,10,0,0) && r.Id==7777777777L,"numeric version and asset ID");
-        Check(Read(Json("v1.6"))==null && Read(Json("1.6.0"))==null && Read(Json("1.6.0.0"))==null,"same release");
-        Check(Read(Json("v1.5.99"))==null,"no downgrade");
-        Check(Read(Json("1.6.1"))!=null && Read(Json("v2.0"))!=null,"patch and major update");
+        Check(Read(Json("v1.7"))==null && Read(Json("1.7.0"))==null && Read(Json("1.7.0.0"))==null,"same release");
+        Check(Read(Json("v1.6.99"))==null,"no downgrade");
+        Check(Read(Json("1.7.1"))!=null && Read(Json("v2.0"))!=null,"patch and major update");
         Check(Read(valid.Replace("draft\":false","draft\":true"))==null,"draft");
         Check(Read(valid.Replace("prerelease\":false","prerelease\":true"))==null,"preview");
         Reject(()=>Read(Json("v1.7-alpha")),"invalid stable version");
@@ -58,7 +73,7 @@ class Harness {
     }
     static void Online() {
         var release=GitHubUpdates.Latest(new Version(0,0,0,0),CancellationToken.None);
-        Check(release!=null,"private GitHub release "+(release==null?"":release.Tag));
+        Check(release!=null,"public GitHub release "+(release==null?"":release.Tag));
         string path=null;
         try {
             double progress=0;
@@ -75,6 +90,13 @@ class Harness {
             }
         } finally {GitHubUpdates.Discard(path);}
         Check(!File.Exists(path),"temporary installer removed");
+        using(var stop=new CancellationTokenSource()) {
+            bool cancelled=false;
+            try {path=GitHubUpdates.Download(release,stop.Token,x=>stop.Cancel());}
+            catch(OperationCanceledException){cancelled=true;}
+            finally {GitHubUpdates.Discard(path);}
+            Check(cancelled,"cancel during anonymous download");
+        }
     }
     [STAThread] static int Main(string[] args) {
         try {

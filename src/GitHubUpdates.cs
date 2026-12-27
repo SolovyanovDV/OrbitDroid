@@ -3,19 +3,18 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Runtime.Serialization;
 using System.Runtime.Serialization.Json;
 using System.Security.Cryptography;
-using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
-using System.Threading.Tasks;
 
 namespace OrbitDroid {
     // Both endpoints are fixed. Only a numeric asset id from the release is used.
     internal static class GitHubUpdates {
-        const string Repo="SolovyanovDV/OrbitDroid";
-        const string Endpoint="repos/"+Repo+"/releases/";
+        internal const string Repo="SolovyanovDV/OrbitDroid-Releases";
+        const string Endpoint="https://api.github.com/repos/"+Repo+"/releases/";
         internal const string Page="https://github.com/"+Repo+"/releases/";
         internal const string FileName="OrbitDroid-Setup.exe";
         const int MaxInstaller=100*1024*1024;
@@ -69,54 +68,80 @@ namespace OrbitDroid {
                 throw new InvalidDataException("GitHub не указал SHA-256 установщика. Загрузка остановлена.");
             return new Update{Tag=r.tag_name,Version=v,Hash=file.digest.Substring(7),Id=file.id,Size=file.size};
         }
-        static string Client() {
-            // Do not search the current directory or run a command through the shell.
-            foreach(var root in new[]{Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
-                Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs")}) {
-                if(String.IsNullOrEmpty(root))continue;
-                string path=Path.Combine(root,"GitHub CLI","gh.exe");
-                if(File.Exists(path))return path;
+        internal static bool AssetRedirect(Uri uri) {
+            if(uri==null || !uri.IsAbsoluteUri || uri.Scheme!=Uri.UriSchemeHttps ||
+               !uri.IsDefaultPort || uri.UserInfo.Length!=0 || uri.Fragment.Length!=0)return false;
+            return uri.Host=="release-assets.githubusercontent.com" || uri.Host=="objects.githubusercontent.com" ||
+                   uri.Host=="github-releases.githubusercontent.com";
+        }
+        // Public HTTPS requests only. No shell, browser cookies, GitHub credentials or CLI.
+        static void Fetch(long asset,Stream dest,long limit,CancellationToken cancel,Action<double> progress) {
+            bool metadata=asset==0;
+            Uri url=new Uri(Endpoint+(metadata?"latest":"assets/"+asset.ToString(CultureInfo.InvariantCulture)));
+            for(int hop=0;hop<=3;hop++) {
+                cancel.ThrowIfCancellationRequested();
+                var request=(HttpWebRequest)WebRequest.Create(url);
+                request.UserAgent="OrbitDroid/"+Display(Current);
+                request.Accept=metadata?"application/vnd.github+json":"application/octet-stream";
+                request.AllowAutoRedirect=false;
+                request.UseDefaultCredentials=false;
+                request.Credentials=null;
+                request.Timeout=request.ReadWriteTimeout=metadata?25000:45000;
+                request.CachePolicy=new System.Net.Cache.RequestCachePolicy(System.Net.Cache.RequestCacheLevel.NoCacheNoStore);
+                using(cancel.Register(request.Abort))
+                using(var response=(HttpWebResponse)request.GetResponse()) {
+                    int status=(int)response.StatusCode;
+                    if(!metadata && (status==301 || status==302 || status==303 || status==307 || status==308)) {
+                        Uri next;
+                        if(!Uri.TryCreate(response.Headers["Location"],UriKind.Absolute,out next) || !AssetRedirect(next))
+                            throw new InvalidDataException("GitHub вернул неожиданный адрес загрузки. Установка отменена.");
+                        url=next;
+                        continue;
+                    }
+                    if(response.StatusCode!=HttpStatusCode.OK)
+                        throw new IOException("GitHub вернул неожиданный ответ. Повторите проверку позже.");
+                    if(response.ContentLength>limit ||
+                       (!metadata && response.ContentLength>=0 && response.ContentLength!=limit))
+                        throw new InvalidDataException("Размер ответа GitHub не совпадает с ожидаемым.");
+                    using(var input=response.GetResponseStream()) {
+                        byte[] block=new byte[65536];
+                        long total=0;int n;
+                        while((n=input.Read(block,0,block.Length))>0) {
+                            cancel.ThrowIfCancellationRequested();
+                            total+=n;
+                            if(total>limit)throw new InvalidDataException("Размер ответа GitHub превысил ожидаемый.");
+                            dest.Write(block,0,n);
+                            if(progress!=null)progress((double)total/limit);
+                        }
+                        if(!metadata && total!=limit)throw new InvalidDataException("Установщик загружен не полностью.");
+                    }
+                    return;
+                }
             }
-            throw new IOException("Для приватного репозитория установите GitHub CLI и войдите в GitHub командой gh auth login.");
+            throw new IOException("Слишком много перенаправлений при загрузке с GitHub.");
         }
         static void Read(long asset,Stream dest,long limit,CancellationToken cancel,Action<double> progress) {
             cancel.ThrowIfCancellationRequested();
-            var args="api --hostname github.com "+(asset==0?Endpoint+"latest":
-                Endpoint+"assets/"+asset.ToString(CultureInfo.InvariantCulture)+" -H \"Accept: application/octet-stream\"");
-            var info=new ProcessStartInfo(Client(),args) {
-                WorkingDirectory=Environment.SystemDirectory, UseShellExecute=false, CreateNoWindow=true,
-                RedirectStandardInput=true,RedirectStandardOutput=true,RedirectStandardError=true
-            };
-            info.EnvironmentVariables["GH_PROMPT_DISABLED"]="1";
-            info.EnvironmentVariables["GH_NO_UPDATE_NOTIFIER"]="1";
-            info.EnvironmentVariables.Remove("GH_DEBUG");
+            ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
             using(var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(asset==0?25:180)))
-            using(var stop=CancellationTokenSource.CreateLinkedTokenSource(timeout.Token,cancel))
-            using(var proc=Process.Start(info))
-            using(stop.Token.Register(()=>{try{if(!proc.HasExited)proc.Kill();}catch(Exception){}})) {
-                proc.StandardInput.Close();
-                // Never log CLI output. Error messages may contain private URLs or account details.
-                var errors=proc.StandardError.BaseStream.CopyToAsync(Stream.Null);
+            using(var stop=CancellationTokenSource.CreateLinkedTokenSource(timeout.Token,cancel)) {
                 try {
-                    var input=proc.StandardOutput.BaseStream;
-                    byte[] block=new byte[65536];
-                    long total=0;int n;
-                    while((n=input.Read(block,0,block.Length))>0) {
-                        total+=n;
-                        if(total>limit)throw new InvalidDataException("Размер ответа GitHub превысил ожидаемый.");
-                        dest.Write(block,0,n);
-                        if(progress!=null)progress((double)total/limit);
+                    Fetch(asset,dest,limit,stop.Token,progress);
+                } catch(WebException ex) {
+                    using(var response=ex.Response as HttpWebResponse) {
+                        if(ex.Status==WebExceptionStatus.Timeout)
+                            throw new TimeoutException("GitHub не ответил вовремя. Повторите проверку позже.");
+                        if(response!=null) {
+                            int code=(int)response.StatusCode;
+                            if(code==429 || (code==403 && response.Headers["X-RateLimit-Remaining"]=="0"))
+                                throw new IOException("Достигнут лимит запросов GitHub. Повторите позже или откройте релизы в браузере.");
+                            if(code==404)throw new IOException("Релиз или установщик недоступен. Повторите проверку позже.");
+                        }
+                        throw new IOException("Не удалось связаться с GitHub. Проверьте подключение к интернету или откройте релизы в браузере.");
                     }
-                    proc.WaitForExit();
-                    errors.GetAwaiter().GetResult();
+                } finally {
                     cancel.ThrowIfCancellationRequested();
                     if(timeout.IsCancellationRequested)throw new TimeoutException("GitHub не ответил вовремя. Повторите проверку позже.");
-                    if(proc.ExitCode!=0)throw new IOException("Нет доступа к релизу. Проверьте интернет и вход в GitHub CLI (gh auth status). Аккаунту нужен доступ к SolovyanovDV/OrbitDroid.");
-                    if(asset!=0 && total!=limit)throw new InvalidDataException("Установщик загружен не полностью.");
-                } finally {
-                    try{if(!proc.HasExited)proc.Kill();}catch(Exception){}
-                    cancel.ThrowIfCancellationRequested();
                 }
             }
         }

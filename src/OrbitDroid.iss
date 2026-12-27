@@ -5,9 +5,9 @@
 [Setup]
 AppId=OrbitDroid.Personal
 AppName=OrbitDroid
-AppVersion=1.6.0
-AppVerName=OrbitDroid 1.6
-VersionInfoVersion=1.6.0.0
+AppVersion=1.7.0
+AppVerName=OrbitDroid 1.7
+VersionInfoVersion=1.7.0.0
 VersionInfoDescription=Установка OrbitDroid
 VersionInfoProductName=OrbitDroid
 DefaultDirName={localappdata}\Programs\OrbitDroid
@@ -52,6 +52,8 @@ Name: "desktop"; Description: "Создать ярлык OrbitDroid на раб�
 
 [Files]
 Source: "{#Payload}"; DestDir: "{app}"; DestName: "OrbitDroid.exe"; Flags: ignoreversion
+Source: "..\LICENSE"; DestDir: "{app}"; DestName: "OrbitDroid-LICENSE.txt"; Flags: ignoreversion
+Source: "Notices.txt"; DestDir: "{app}"; DestName: "OrbitDroid-NOTICES.txt"; Flags: ignoreversion
 Source: "Local.profile"; DestDir: "{app}"; DestName: "OrbitDroid.install"; Flags: ignoreversion; Check: LocalProfile
 Source: "Existing.profile"; DestDir: "{app}"; DestName: "OrbitDroid.install"; Flags: ignoreversion; Check: not LocalProfile
 

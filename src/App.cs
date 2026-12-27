@@ -9,7 +9,6 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -17,9 +16,9 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("OrbitDroid")]
 [assembly: AssemblyDescription("Android 15 для Windows")]
-[assembly: AssemblyVersion("1.6.0.0")]
+[assembly: AssemblyVersion("1.7.0.0")]
 [assembly: AssemblyProduct("OrbitDroid")]
-[assembly: AssemblyFileVersion("1.6.0.0")]
+[assembly: AssemblyFileVersion("1.7.0.0")]
 
 namespace OrbitDroid {
     public sealed partial class App {
@@ -49,7 +48,7 @@ namespace OrbitDroid {
             Text("Notice").ToolTip=message;
         }
         public App(string path=null) {
-            using(var x=Assembly.GetExecutingAssembly().GetManifestResourceStream("Main.xaml")) Window=(Window)XamlReader.Load(x);
+            Window=(Window)Application.LoadComponent(new Uri("Main.xaml",UriKind.Relative));
             initialPath=path;
             if(File.Exists(favoriteFile)) foreach(var pkg in File.ReadAllLines(favoriteFile)) if(Engine.IsPackage(pkg)) favorites.Add(pkg);
             Button("Install").Click+=(s,e)=>SelectApk();

@@ -1,0 +1,22 @@
+OrbitDroid · © 2026 SolovyanovDV
+
+Лицензия MIT на OrbitDroid находится в файле OrbitDroid-LICENSE.txt.
+Android и Google Play — товарные знаки Google LLC. OrbitDroid — независимый проект.
+
+The Android robot is reproduced or modified from work created and shared by
+Google and used according to terms described in the Creative Commons 3.0
+Attribution License. https://creativecommons.org/licenses/by/3.0/
+В интерфейсе изменены контур и цвет робота, добавлена орбита.
+
+Дополнительные компоненты загружаются отдельно.
+
+Android SDK, Android Emulator, Platform Tools и образ системы с Google Play
+https://developer.android.com/studio/terms
+
+scrcpy · Genymobile · Apache License 2.0
+https://github.com/Genymobile/scrcpy
+Лицензии scrcpy и библиотек находятся в папке установленного компонента.
+
+Inno Setup · Jordan Russell, Martijn Laan
+https://jrsoftware.org/inno-setup
+https://github.com/jrsoftware/issrc/blob/main/license.txt

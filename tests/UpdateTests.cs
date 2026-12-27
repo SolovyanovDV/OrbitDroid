@@ -33,7 +33,7 @@ class Harness {
             Check(!Array.Exists(typeof(App).Assembly.GetManifestResourceNames(),
                 x=>x.EndsWith(".xaml",StringComparison.OrdinalIgnoreCase)),"no XAML source resources");
         } finally {application.Shutdown();}
-        Check(GitHubUpdates.Page=="https://github.com/SolovyanovDV/OrbitDroid-Releases/releases/","public channel");
+        Check(GitHubUpdates.Page=="https://github.com/SolovyanovDV/OrbitDroid/releases/","unified public channel");
         Check(GitHubUpdates.AssetRedirect(new Uri("https://release-assets.githubusercontent.com/file?signature=123")),"GitHub asset host");
         foreach(string url in new[]{"http://release-assets.githubusercontent.com/file",
             "https://objects.githubusercontent.com.evil.example/file","https://objects.githubusercontent.com:8888/file",
@@ -46,6 +46,11 @@ class Harness {
         Check(Read(Json("v1.7"))==null && Read(Json("1.7.0"))==null && Read(Json("1.7.0.0"))==null,"same release");
         Check(Read(Json("v1.6.99"))==null,"no downgrade");
         Check(Read(Json("1.7.1"))!=null && Read(Json("v2.0"))!=null,"patch and major update");
+        var transition=Read(Json("v1.7.1"));
+        Check(transition.Version==new Version(1,7,1,0) && GitHubUpdates.Display(transition.Version)=="1.7.1",
+            "1.7 recognizes the transition release");
+        using(var json=new MemoryStream(Encoding.UTF8.GetBytes(Json("v1.7.1"))))
+            Check(GitHubUpdates.Parse(json,transition.Version)==null,"no repeated offer across repositories");
         Check(Read(valid.Replace("draft\":false","draft\":true"))==null,"draft");
         Check(Read(valid.Replace("prerelease\":false","prerelease\":true"))==null,"preview");
         Reject(()=>Read(Json("v1.7-alpha")),"invalid stable version");

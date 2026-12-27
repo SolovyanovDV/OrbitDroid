@@ -13,7 +13,7 @@ using System.Threading;
 namespace OrbitDroid {
     // Both endpoints are fixed. Only a numeric asset id from the release is used.
     internal static class GitHubUpdates {
-        internal const string Repo="SolovyanovDV/OrbitDroid-Releases";
+        internal const string Repo="SolovyanovDV/OrbitDroid";
         const string Endpoint="https://api.github.com/repos/"+Repo+"/releases/";
         internal const string Page="https://github.com/"+Repo+"/releases/";
         internal const string FileName="OrbitDroid-Setup.exe";

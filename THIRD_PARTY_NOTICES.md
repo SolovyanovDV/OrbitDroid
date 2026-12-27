@@ -16,7 +16,7 @@
 
 ## Обновления OrbitDroid
 
-С версии 1.7 OrbitDroid читает [публичные релизы](https://github.com/SolovyanovDV/OrbitDroid-Releases/releases) через HTTPS средствами .NET Framework. Установщик содержит [лицензию OrbitDroid](LICENSE) и [сведения о сторонних компонентах](src/Notices.txt).
+С версии 1.7.1 OrbitDroid читает [публичные релизы](https://github.com/SolovyanovDV/OrbitDroid/releases) через HTTPS средствами .NET Framework. Установщик содержит [лицензию OrbitDroid](LICENSE) и [сведения о сторонних компонентах](src/Notices.txt).
 
 ## Инструменты сборки
 

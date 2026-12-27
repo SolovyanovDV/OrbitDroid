@@ -16,9 +16,9 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("OrbitDroid")]
 [assembly: AssemblyDescription("Android 15 для Windows")]
-[assembly: AssemblyVersion("1.7.0.0")]
+[assembly: AssemblyVersion("1.7.1.0")]
 [assembly: AssemblyProduct("OrbitDroid")]
-[assembly: AssemblyFileVersion("1.7.0.0")]
+[assembly: AssemblyFileVersion("1.7.1.0")]
 
 namespace OrbitDroid {
     public sealed partial class App {

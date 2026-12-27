@@ -1,0 +1,43 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Панель задач"
+        Width="475" SizeToContent="Height" WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
+        FontFamily="Segoe UI" FontSize="14" Foreground="#242139" Background="#F8F8FC"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+  <Window.Resources>
+    <Style TargetType="Button">
+      <Setter Property="Padding" Value="14,10"/><Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="#312E46"/>
+      <Setter Property="Background" Value="White"/><Setter Property="BorderBrush" Value="#DBD9EB"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Surface" Background="{TemplateBinding Background}" CornerRadius="10"
+                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}">
+              <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Opacity" Value=".84"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Opacity" Value=".70"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value=".5"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#AA92FF"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Window.Resources>
+  <StackPanel Margin="25,24">
+    <DockPanel>
+      <Image x:Name="Logo" Width="54" Height="54" Margin="0,0,16,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+      <StackPanel VerticalAlignment="Center">
+        <TextBlock Text="Панель задач Windows" FontSize="13" Foreground="#68647C"/>
+        <TextBlock x:Name="Label" FontSize="22" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
+      </StackPanel>
+    </DockPanel>
+    <Border BorderBrush="#E1DFED" BorderThickness="0,1,0,0" Margin="0,20,0,17"/>
+    <TextBlock x:Name="Body" Text="Проверяю параметры панели задач…" TextWrapping="Wrap" LineHeight="21" MinHeight="42"/>
+    <Button x:Name="Request" Content="Закрепить на панели задач" IsEnabled="False" Background="#6246DC" Foreground="White" BorderBrush="#6246DC" Margin="0,20,0,0"/>
+    <Button x:Name="Locate" Content="Показать ярлык в Проводнике" Margin="0,9,0,0"/>
+    <TextBlock x:Name="Hint" TextWrapping="Wrap" FontSize="13" Foreground="#6C6681" Margin="0,14,0,0" LineHeight="18"/>
+  </StackPanel>
+</Window>

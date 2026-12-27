@@ -19,6 +19,9 @@ namespace OrbitDroid {
         const string ProfileMark=".orbitdroid-profile";
         const string OldLocation=".orbitdroid-1.5-location";
         const string Previous="F37A8A5BEA4E20920E1C9620AB4359E38E5CE49979D8AA5C27B09B21827E1CD0";
+        const string Release15="EB348E5EF9FF5547291649EFCA502D0BAC95A2614096AF4B8003BF1856AA6B67";
+        const string BuildMark=".orbitdroid-build";
+        static string previousBuild;
         internal static readonly string Legacy=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"OrbitDroid");
         static readonly Lazy<string> Digest=new Lazy<string>(()=>Shortcuts.Hash(File.ReadAllBytes(Exe)));
         internal static string CurrentHash {get{return Digest.Value;}}
@@ -66,7 +69,7 @@ namespace OrbitDroid {
                 !Regex.IsMatch(Path.GetFileName(file),@"\AOrbitDroid(\.Android\.P[0-9A-F]{28})?\.exe\z") ||
                 new FileInfo(file).Length>2097152)return false;
             string hash=Shortcuts.Hash(File.ReadAllBytes(file));
-            return hash==CurrentHash || hash==Previous ||
+            return hash==CurrentHash || hash==Previous || hash==Release15 || hash==previousBuild ||
                 hash=="1D0A1D8E29DC86FCDB505948F91BC6305D5639FF7326A82FC1A170DB104ABE7A" ||
                 hash=="0E3E292EA61F54DFE4E02B1D2EA7CF6FD1554B7F3BE67560A0B15746B8CB3E67" ||
                 hash=="02BBE97B68F7A3F230AB91CAC183C639531CE5B91A469D22CD72750961A058EB";
@@ -100,8 +103,9 @@ namespace OrbitDroid {
                         if(!redirect || Shortcuts.Hash(File.ReadAllBytes(host))==CurrentHash)File.Delete(host);
                         continue;
                     }
-                    // Keep the paths of previously pinned 1.4 launchers intact.
-                    if(Shortcuts.Hash(File.ReadAllBytes(host))!=Previous)continue;
+                    // Refresh existing pins in place, including the 1.4 and 1.5 bootstrap releases.
+                    string oldHash=Shortcuts.Hash(File.ReadAllBytes(host));
+                    if(oldHash==CurrentHash || (oldHash!=Previous && oldHash!=Release15 && oldHash!=previousBuild))continue;
                     if(redirect && !ours) {
                         if(File.Exists(link))continue;
                         using(var output=new StreamWriter(new FileStream(link,FileMode.CreateNew),Runtime.Utf))output.Write(Here);
@@ -146,7 +150,7 @@ namespace OrbitDroid {
             }
             foreach(var folder in folders)Directory.Delete(folder,true);
             foreach(var name in new[]{"library.tsv","index.jar","favorites.txt","orbit.log","orbit.log.prev",
-                "software-graphics","no-auto-shortcuts",ProfileMark})File.Delete(Path.Combine(dir,name));
+                "software-graphics","no-auto-shortcuts","no-update-checks",BuildMark,ProfileMark})File.Delete(Path.Combine(dir,name));
             EmptyFolder(dir);
         }
         internal static int Maintain(string arg) {
@@ -164,11 +168,22 @@ namespace OrbitDroid {
                 } else {
                     Directory.CreateDirectory(Runtime.Root);
                     CheckFolder(Runtime.Root);
+                    var build=Path.Combine(Runtime.Root,BuildMark);
+                    if(File.Exists(build)) {
+                        CheckFolder(build);
+                        var hash=File.ReadAllText(build,Runtime.Utf).Trim();
+                        if(Regex.IsMatch(hash,@"\A[0-9A-F]{64}\z"))previousBuild=hash;
+                    }
                     var mark=Path.Combine(Runtime.Root,ProfileMark);
                     if(!File.Exists(mark))using(var stream=new StreamWriter(new FileStream(mark,FileMode.CreateNew),Runtime.Utf))stream.Write(Runtime.Id);
                     ManageHosts(Runtime.Root,false);
                     if(!Equal(Runtime.Root,Legacy))ManageHosts(Legacy,false);
                     Shortcuts.Integrate(false,arg=="--od-desktop");
+                    string temp=build+"."+Guid.NewGuid().ToString("N")+".tmp";
+                    try {
+                        File.WriteAllText(temp,CurrentHash,Runtime.Utf);
+                        if(File.Exists(build))File.Replace(temp,build,null);else File.Move(temp,build);
+                    } finally {if(File.Exists(temp))File.Delete(temp);}
                 }
                 return 0;
             } catch(Exception ex) {

@@ -53,10 +53,10 @@ namespace OrbitDroid {
             open.Font=new Drawing.Font(open.Font,Drawing.FontStyle.Bold);
             open.Click+=(s,e)=>Restore();
             var install=trayMenu.Items.Add("Установить APK…");
-            install.Click+=(s,e)=>{if(!busy){Restore();SelectApk();}};
+            install.Click+=(s,e)=>{if(!busy && !updateOpen){Restore();SelectApk();}};
             var power=trayMenu.Items.Add("Запустить Android");
             power.Click+=async(s,e)=>{
-                if(busy)return;
+                if(busy || updateOpen)return;
                 Restore();
                 if(online)await Shutdown();else await Connect();
             };
@@ -65,7 +65,8 @@ namespace OrbitDroid {
             quit.Click+=async(s,e)=>await Quit();
             trayMenu.Opening+=(s,e)=>{
                 power.Text=online?"Выключить Android…":Runtime.Installed?"Запустить Android":"Настроить Android…";
-                power.Enabled=install.Enabled=quit.Enabled=!busy && !checkingExit && Window.IsEnabled;
+                power.Enabled=install.Enabled=quit.Enabled=!busy && !checkingExit && !updateOpen && Window.IsEnabled;
+                if(updateItem!=null)updateItem.Enabled=quit.Enabled;
             };
             tray=new Forms.NotifyIcon {Icon=trayIcon,ContextMenuStrip=trayMenu};
             tray.MouseClick+=(s,e)=>{if(e.Button==Forms.MouseButtons.Left)Restore();};
@@ -73,7 +74,7 @@ namespace OrbitDroid {
             tray.Visible=true;
         }
         async Task Quit() {
-            if(busy || checkingExit || quitting)return;
+            if(busy || checkingExit || quitting || updateOpen)return;
             checkingExit=true;
             try {
                 if(await Task.Run(()=>Device.IsOurs())) {
@@ -98,6 +99,7 @@ namespace OrbitDroid {
             Application.Current.Shutdown();
         }
         void DisposeTray() {
+            StopChecks();
             if(showListener!=null){showListener.Unregister(null);showListener=null;}
             if(showEvent!=null){showEvent.Dispose();showEvent=null;}
             if(tray!=null){tray.Visible=false;tray.Dispose();tray=null;}
@@ -110,6 +112,7 @@ namespace OrbitDroid {
             wpf.SessionEnding+=(s,e)=>{quitting=true;monitor.Stop();DisposeTray();};
             try {
                 CreateTray();
+                StartChecks();
                 if(hidden) {
                     online=Runtime.Installed && Engine.PortOpen();
                     UpdateState();

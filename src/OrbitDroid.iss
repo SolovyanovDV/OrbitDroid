@@ -5,9 +5,9 @@
 [Setup]
 AppId=OrbitDroid.Personal
 AppName=OrbitDroid
-AppVersion=1.5.0
-AppVerName=OrbitDroid 1.5
-VersionInfoVersion=1.5.0.0
+AppVersion=1.6.0
+AppVerName=OrbitDroid 1.6
+VersionInfoVersion=1.6.0.0
 VersionInfoDescription=Установка OrbitDroid
 VersionInfoProductName=OrbitDroid
 DefaultDirName={localappdata}\Programs\OrbitDroid

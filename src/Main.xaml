@@ -112,6 +112,9 @@
         <TextBlock Text="4 ядра   ·   4 ГБ ОЗУ" FontSize="12" Foreground="#ABA7C9" HorizontalAlignment="Center" Margin="0,13,0,0"/>
       </StackPanel>
       <StackPanel Grid.Row="3" Margin="16,0,16,19" VerticalAlignment="Bottom">
+        <Button x:Name="Updates" Style="{StaticResource Link}">
+          <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Symbol}" Text="&#xE895;"/><TextBlock x:Name="UpdateLabel" Text="Обновления"/></StackPanel>
+        </Button>
         <Button x:Name="Settings" Style="{StaticResource Link}">
           <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Symbol}" Text="&#xE713;"/><TextBlock Text="Параметры"/></StackPanel>
         </Button>

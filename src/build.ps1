@@ -8,9 +8,9 @@ $flags = @('/nologo','/optimize+','/platform:x64','/codepage:65001',"/out:$Outpu
     '/r:System.Runtime.dll','/r:System.Runtime.InteropServices.WindowsRuntime.dll','/r:System.Runtime.WindowsRuntime.dll',
     "/win32icon:$PSScriptRoot\orbit.ico","/win32manifest:$PSScriptRoot\app.manifest",
     '/r:System.Xaml.dll','/r:System.IO.Compression.FileSystem.dll','/r:System.IO.Compression.dll',
-    '/r:System.Windows.Forms.dll','/r:System.Drawing.dll',
+    '/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/r:System.Runtime.Serialization.dll',
     "/r:$fx\WPF\WindowsBase.dll","/r:$fx\WPF\PresentationFramework.dll","/r:$fx\WPF\PresentationCore.dll")
 if ($Harness) { $flags += @('/target:exe','/main:Harness',$Harness) } else { $flags += '/target:winexe' }
-& $compiler @flags "$PSScriptRoot\Runtime.cs" "$PSScriptRoot\Engine.cs" "$PSScriptRoot\Shortcuts.cs" "$PSScriptRoot\StartMenu.cs" "$PSScriptRoot\Taskbar.cs" "$PSScriptRoot\AppWindows.cs" "$PSScriptRoot\AppTarget.cs" "$PSScriptRoot\Pinning.cs" "$PSScriptRoot\Deployment.cs" "$PSScriptRoot\Tray.cs" "$PSScriptRoot\App.cs"
+& $compiler @flags "$PSScriptRoot\Runtime.cs" "$PSScriptRoot\Engine.cs" "$PSScriptRoot\Shortcuts.cs" "$PSScriptRoot\StartMenu.cs" "$PSScriptRoot\Taskbar.cs" "$PSScriptRoot\AppWindows.cs" "$PSScriptRoot\AppTarget.cs" "$PSScriptRoot\Pinning.cs" "$PSScriptRoot\Deployment.cs" "$PSScriptRoot\Tray.cs" "$PSScriptRoot\GitHubUpdates.cs" "$PSScriptRoot\UpdatePanel.cs" "$PSScriptRoot\App.cs"
 if ($LASTEXITCODE -ne 0) { throw 'Compilation failed' }
 Get-Item -LiteralPath $Output | Select-Object Name,Length

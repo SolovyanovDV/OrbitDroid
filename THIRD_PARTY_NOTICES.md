@@ -14,6 +14,10 @@
 
 Адреса загрузки и ожидаемые контрольные суммы указаны в [Runtime.cs](src/Runtime.cs) и [AppWindows.cs](src/AppWindows.cs). Для скачивания Android SDK программа запрашивает согласие с условиями Google.
 
+## Обновления OrbitDroid
+
+Для доступа к приватным релизам OrbitDroid вызывает установленный отдельно [GitHub CLI](https://cli.github.com/) по [лицензии MIT](https://github.com/cli/cli/blob/trunk/LICENSE). Установщик OrbitDroid не содержит GitHub CLI.
+
 ## Инструменты сборки
 
 Для сборки используются компоненты Windows и .NET Framework. Установщик собирается через [Inno Setup](https://jrsoftware.org/inno-setup) Джордана Рассела и Мартийна Лаана. При распространении собранного установщика сохраняйте предусмотренные [лицензией Inno Setup](https://github.com/jrsoftware/issrc/blob/main/license.txt) уведомления.

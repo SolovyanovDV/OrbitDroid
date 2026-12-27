@@ -7,12 +7,28 @@
 | Файлы в [src](../src) | Задачи |
 | --- | --- |
 | `App.cs`, `Main.xaml`, `Tray.cs` | Библиотека WPF, действия пользователя, трей и возврат главного окна |
+| `GitHubUpdates.cs`, `UpdatePanel.cs` | Проверка релизов, уведомления, проверка и запуск установщика |
 | `Runtime.cs`, `Engine.cs` | Загрузка и проверка компонентов, виртуальное устройство, ADB, установка APK |
 | `Index.java`, `index.jar` | Список запускаемых приложений и их значки |
 | `AppWindows.cs` | Отдельные дисплеи scrcpy и повторное открытие окон |
 | `Shortcuts.cs`, `StartMenu.cs`, `AppTarget.cs` | Ярлыки, синхронизация «Пуска» и запуск по имени пакета |
 | `Taskbar.cs`, `Pinning.cs`, `Pin.xaml` | Идентификаторы AppUserModelID и запрос закрепления |
 | `Deployment.cs`, `OrbitDroid.iss`, `*.profile` | Установка, выбор папки данных, обновление ярлыков и удаление |
+
+## Проверка обновлений
+
+Выполните из корня проекта в PowerShell. Первый запуск тестов работает без сети. Вариант `--online` дополнительно читает приватный релиз через [gh api](https://cli.github.com/manual/gh_api), загружает установщик, проверяет и удаляет временный файл. Тесты не запускают установку и Android.
+
+```powershell
+$test = Join-Path $env:TEMP 'OrbitDroid-UpdateTests.exe'
+.\src\build.ps1 -Harness "$PWD\tests\UpdateTests.cs" -Output $test
+& $test
+& $test --online
+```
+
+Для нового релиза синхронизируйте версии в `App.cs` и `OrbitDroid.iss`. Соберите установщик, опубликуйте стабильный релиз с числовым тегом вида `v1.7` или `v1.7.1` и отметьте его как Latest. Приложите один файл `OrbitDroid-Setup.exe` размером до 100 МиБ. Сохраните имя продукта `OrbitDroid` и описание файла `Установка OrbitDroid`.
+
+OrbitDroid читает [последний стабильный релиз](https://docs.github.com/en/rest/releases/releases#get-the-latest-release) из `SolovyanovDV/OrbitDroid`, затем по согласию пользователя загружает [файл по его идентификатору](https://docs.github.com/en/rest/releases/assets#get-a-release-asset). Поле `digest` с SHA-256 обязательно. Сверка хеша позволяет проверить совпадение файла с опубликованным на GitHub. Для этой проверки важно доверять правам на публикацию в репозитории.
 
 ## Пересборка модуля Android
 
@@ -34,7 +50,7 @@ try {
 }
 ```
 
-В версии 1.5 модуль собран компилятором Eclipse ECJ 3.26.0 в режиме Java 8 и D8 из Android Build Tools 30.0.3. Другая версия компилятора может дать другой бинарный результат.
+В версиях 1.5 и 1.6 модуль собран компилятором Eclipse ECJ 3.26.0 в режиме Java 8 и D8 из Android Build Tools 30.0.3. Другая версия компилятора может дать другой бинарный результат.
 
 ## Локальная проверка
 

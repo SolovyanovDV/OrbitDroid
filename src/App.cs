@@ -17,9 +17,9 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("OrbitDroid")]
 [assembly: AssemblyDescription("Android 15 для Windows")]
-[assembly: AssemblyVersion("1.5.0.0")]
+[assembly: AssemblyVersion("1.6.0.0")]
 [assembly: AssemblyProduct("OrbitDroid")]
-[assembly: AssemblyFileVersion("1.5.0.0")]
+[assembly: AssemblyFileVersion("1.6.0.0")]
 
 namespace OrbitDroid {
     public sealed partial class App {
@@ -36,7 +36,7 @@ namespace OrbitDroid {
         CancellationTokenSource cancellation;
         readonly string initialPath;
         readonly string[] filters={"All","Mine","Stars","BuiltIn"};
-        readonly string[] controls={"Install","Settings","Power","Refresh","Store","Cards"};
+        readonly string[] controls={"Install","Settings","Power","Refresh","Store","Cards","Updates"};
         const string Hint="Ищите приложения в меню «Пуск» по названию или слову Android";
         string shortcutResult;
         public T Get<T>(string name) where T:class { return (T)Window.FindName(name); }
@@ -58,6 +58,7 @@ namespace OrbitDroid {
             Button("Power").Click+=async(s,e)=>{if(online)await Shutdown();else await Connect();};
 
             Button("Settings").Click+=(s,e)=>Settings();
+            Button("Updates").Click+=(s,e)=>ShowUpdates(pending);
             Button("Help").Click+=(s,e)=>Help();
             Button("Cancel").Click+=(s,e)=>{ if(canCancel && cancellation!=null) cancellation.Cancel(); };
             foreach(string filter in filters) {
@@ -139,12 +140,12 @@ namespace OrbitDroid {
             UpdateTray();
         }
         async Task Poll() {
-            if(polling || busy || !Runtime.Installed) return;
+            if(polling || busy || updateOpen || !Runtime.Installed) return;
             polling=true;
             try {
                 bool was=online;
                 bool connected=await Task.Run(()=>Device.Ready());
-                if(busy || online!=was) return;
+                if(busy || updateOpen || online!=was) return;
                 if(was==connected) {
                     if(connected) {
                         StartMenu.EnsureWatching();
@@ -409,7 +410,7 @@ namespace OrbitDroid {
             folder.Click+=(s,e)=>{Directory.CreateDirectory(Runtime.Root);Process.Start("explorer.exe","\""+Runtime.Root+"\"");};
             panel.Children.Add(folder);
             var log=DialogButton("Открыть журнал",false);
-            log.Click+=(s,e)=>{Runtime.Log("OrbitDroid 1.5");Process.Start("notepad.exe","\""+Runtime.LogFile+"\"");};
+            log.Click+=(s,e)=>{Runtime.Log("OrbitDroid "+GitHubUpdates.Display(GitHubUpdates.Current));Process.Start("notepad.exe","\""+Runtime.LogFile+"\"");};
             panel.Children.Add(log);
             var save=DialogButton("Сохранить",true);
             save.Click+=(s,e)=>dlg.DialogResult=true;
